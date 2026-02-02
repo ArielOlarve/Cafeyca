@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cafeyca</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
+
+body{background:#f6f0ff;color:#333}
+header{background:#a78bfa;color:#fff;padding:20px;text-align:center}
+header p{opacity:.9}
+.container{max-width:1100px;margin:auto;padding:20px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:20px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.08);display:flex;flex-direction:column;transition:.2s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;height:200px;object-fit:cover}
+.card-content{padding:15px;display:flex;flex-direction:column;flex:1}
+.price{color:#7c3aed;font-weight:600;margin-top:5px}
+
+/* Quantity controls */
+.controls{margin-top:auto;display:flex;gap:6px;align-items:center}
+.qty-box{display:flex;align-items:center;border:1px solid #ddd;border-radius:6px;overflow:hidden}
+.qty-box button{width:32px;height:32px;border:none;background:#ede9fe;font-size:18px;cursor:pointer}
+.qty-box input{width:45px;text-align:center;border:none;height:32px}
+.controls button.order-btn{flex:1;padding:8px;border:none;border-radius:6px;background:#8b5cf6;color:#fff;cursor:pointer}
+
+.search-box{margin-top:15px;text-align:center}
+.search-box input{padding:10px;width:100%;max-width:400px;border-radius:8px;border:1px solid #ccc}
+
+footer{text-align:center;background:#6d28d9;color:#fff;padding:15px;margin-top:30px}
+
+/* Cart theme */
+.cart-btn{position:fixed;bottom:20px;right:20px;background:#8b5cf6;color:#fff;border:none;padding:14px 18px;border-radius:30px;cursor:pointer}
+.cart-panel{position:fixed;right:-400px;top:0;width:360px;height:100%;background:linear-gradient(180deg,#ffffff,#ede9fe);box-shadow:-4px 0 10px rgba(0,0,0,.15);transition:.3s;padding:20px;display:flex;flex-direction:column}
+.cart-panel.open{right:0}
+.cart-items{flex:1;overflow-y:auto;margin-top:10px}
+.cart-item{border-bottom:1px solid #eee;padding:8px 0;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cart-controls{display:flex;align-items:center;gap:4px}
+.cart-controls button{width:26px;height:26px;border:none;background:#ddd;border-radius:4px;cursor:pointer}
+.trash{background:#ef4444;color:#fff}
+.cart-total{font-weight:600;margin-top:10px}
+.checkout-btn,.back-btn{margin-top:8px;padding:10px;border:none;border-radius:6px;cursor:pointer}
+.checkout-btn{background:#8b5cf6;color:#fff}
+.back-btn{background:#555;color:#fff}
+
+/* Receipt */
+.receipt-modal,.payment-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:15px}
+.show{display:flex}
+.receipt{background:#fff;border-radius:10px;width:100%;max-width:420px;padding:20px;max-height:90vh;overflow:auto;position:relative}
+.receipt-item{font-size:.9rem;border-bottom:1px dashed #ccc;padding:6px 0}
+.receipt button{margin-top:10px;width:100%;padding:10px;border:none;border-radius:6px;background:#8b5cf6;color:#fff;cursor:pointer}
+.secondary{background:#777}
+.success{background:#22c55e}
+
+/* Payment */
+.payment-box{background:#fff;border-radius:10px;width:100%;max-width:420px;padding:20px;text-align:center;position:relative}
+.payment-box .close-btn{position:absolute;top:10px;right:10px;font-size:20px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;cursor:pointer}
+.pay-options{display:flex;gap:15px;margin-top:15px}
+.pay-option{flex:1;border:1px solid #ddd;border-radius:8px;padding:10px;cursor:pointer}
+.pay-option img{width:100%;height:80px;object-fit:contain}
+
+@media(max-width:500px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Cafeyca</h1>
+<p>Sweet Treats & Refreshing Drinks</p>
+<div class="search-box">
+<input type="text" id="search" placeholder="Search menu..." onkeyup="filterMenu()">
+</div>
+</header>
+
+<div class="container">
+<h2>Our Menu</h2>
+<div class="menu" id="menu">
+
+<!-- Matcha Milk Tea -->
+<div class="card" data-name="Matcha Milk Tea" data-price="40">
+<img src="https://abeautifulmess.com/wp-content/uploads/2024/04/matcha-boba-recipe.jpg">
+<div class="card-content">
+<h3>Matcha Milk Tea</h3>
+<p>Creamy milk tea blended with premium matcha flavor.</p>
+<div class="price">₱40</div>
+<div class="controls">
+<div class="qty-box">
+<button onclick="changeQty(this,-1)">−</button>
+<input type="number" min="0" value="0">
+<button onclick="changeQty(this,1)">+</button>
+</div>
+<button class="order-btn" onclick="addToCart(this)">Order</button>
+</div>
+</div>
+</div>
+
+<!-- Chocolate Milk Tea -->
+<div class="card" data-name="Chocolate Milk Tea" data-price="40">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMPmxW9dtFsmKCrhwB0Dts6j1h8KpDMpzhRUw4chqSx8mdrV4ac_AXamtj&s=10">
+<div class="card-content">
+<h3>Chocolate Milk Tea</h3>
+<p>Rich chocolate blended with refreshing milk tea.</p>
+<div class="price">₱40</div>
+<div class="controls">
+<div class="qty-box">
+<button onclick="changeQty(this,-1)">−</button>
+<input type="number" min="0" value="0">
+<button onclick="changeQty(this,1)">+</button>
+</div>
+<button class="order-btn" onclick="addToCart(this)">Order</button>
+</div>
+</div>
+</div>
+
+<!-- Red Velvet Milk Tea -->
+<div class="card" data-name="Red Velvet Milk Tea" data-price="40">
+<img src="https://cdn.ordermo.ph/photos/resto/GuQyJLdZ/menu/piGyc64a-snp2kmw4.jpg?v=1654793911312">
+<div class="card-content">
+<h3>Red Velvet Milk Tea</h3>
+<p>Sweet red velvet flavor with creamy milk tea base.</p>
+<div class="price">₱40</div>
+<div class="controls">
+<div class="qty-box">
+<button onclick="changeQty(this,-1)">−</button>
+<input type="number" min="0" value="0">
+<button onclick="changeQty(this,1)">+</button>
+</div>
+<button class="order-btn" onclick="addToCart(this)">Order</button>
+</div>
+</div>
+</div>
+
+<!-- Waffle -->
+<div class="card" data-name="Waffle" data-price="20">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5RZh-ZW-0ougPldgEIVmQbnievX600a1a0kvdH-zbAdQSNoSUkPLvOAE&s=10">
+<div class="card-content">
+<h3>Waffle</h3>
+<p>Warm and fluffy waffle perfect for snacks.</p>
+<div class="price">₱20</div>
+<div class="controls">
+<div class="qty-box">
+<button onclick="changeQty(this,-1)">−</button>
+<input type="number" min="0" value="0">
+<button onclick="changeQty(this,1)">+</button>
+</div>
+<button class="order-btn" onclick="addToCart(this)">Order</button>
+</div>
+</div>
+</div>
+
+<!-- Fries -->
+<div class="card" data-name="Fries" data-price="20">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2uFjLohbzv-rdEhsLv3IqPDDOjejPpiR11MyGc-P_R62xnHCePEaQqMw&s=10">
+<div class="card-content">
+<h3>Fries</h3>
+<p>Crispy golden fries served hot and fresh.</p>
+<div class="price">₱20</div>
+<div class="controls">
+<div class="qty-box">
+<button onclick="changeQty(this,-1)">−</button>
+<input type="number" min="0" value="0">
+<button onclick="changeQty(this,1)">+</button>
+</div>
+<button class="order-btn" onclick="addToCart(this)">Order</button>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<button class="cart-btn" onclick="toggleCart()">🛒 Cart</button>
+
+<div class="cart-panel" id="cartPanel">
+<h2>Your Cart</h2>
+<div class="cart-items" id="cartItems"></div>
+<div class="cart-total" id="cartTotal">Total: ₱0</div>
+<button class="checkout-btn" onclick="placeOrder()">Place Order</button>
+<button class="back-btn" onclick="toggleCart()">⬅ Back to Menu</button>
+</div>
+
+<!-- Receipt -->
+<div class="receipt-modal" id="receiptModal">
+<div class="receipt">
+<h2>Order Receipt</h2>
+<div id="receiptContent"></div>
+<button class="secondary" onclick="cancelOrder()">Cancel Order</button>
+<button class="success" onclick="openPayment()">Proceed to Payment</button>
+</div>
+</div>
+
+<!-- Payment -->
+<div class="payment-modal" id="paymentModal">
+<div class="payment-box">
+<button class="close-btn" onclick="closePayment()">×</button>
+<h2>Select Payment</h2>
+<div class="pay-options">
+<div class="pay-option" onclick="paymentDone('GCash')">
+<img src="https://play-lh.googleusercontent.com/zHWdvutw3clyMpCuvOBcxg_CwKtA0ANzk3a51nbsI715Ucj9cyj7ifI_35LAPr8JY-zo1QerhSe0QzeBADdvXYc=w240-h480-rw">
+<p>GCash</p>
+</div>
+<div class="pay-option" onclick="paymentDone('Cash')">
+<img src="https://cdn-icons-png.flaticon.com/512/2489/2489756.png">
+<p>Cash</p>
+</div>
+</div>
+</div>
+</div>
+
+<footer>
+<p>© 2026 Cafeyca</p>
+</footer>
+
+<script>
+let cart=[];
+let lastOrder=[];
+
+function filterMenu(){
+let input=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(card=>{
+let title=card.querySelector('h3').textContent.toLowerCase();
+card.style.display=title.includes(input)?'flex':'none';
+});
+}
+function changeQty(btn,change){let input=btn.parentElement.querySelector('input');let v=parseInt(input.value)||0;v+=change;if(v<0)v=0;input.value=v;}
+function addToCart(btn){let card=btn.closest('.card');let name=card.dataset.name;let price=parseFloat(card.dataset.price);let qty=parseInt(card.querySelector('input').value)||0;if(qty<=0)return;let existing=cart.find(i=>i.name===name);existing?existing.qty+=qty:cart.push({name,price,qty});renderCart();}
+function renderCart(){let c=document.getElementById('cartItems');let total=0;c.innerHTML='';cart.forEach((item,idx)=>{let sub=item.price*item.qty;total+=sub;let row=document.createElement('div');row.className='cart-item';row.innerHTML=`<div>${item.name}<br>₱${sub}</div><div class="cart-controls"><button onclick="updateCartQty(${idx},-1)">−</button><span>${item.qty}</span><button onclick="updateCartQty(${idx},1)">+</button><button class="trash" onclick="removeItem(${idx})">🗑</button></div>`;c.appendChild(row);});document.getElementById('cartTotal').textContent=`Total: ₱${total}`;}
+function updateCartQty(i,chg){cart[i].qty+=chg;if(cart[i].qty<=0)cart.splice(i,1);renderCart();}
+function removeItem(i){cart.splice(i,1);renderCart();}
+function toggleCart(){document.getElementById('cartPanel').classList.toggle('open');}
+function placeOrder(){if(!cart.length)return alert('Cart empty');lastOrder=JSON.parse(JSON.stringify(cart));let box=document.getElementById('receiptContent');box.innerHTML='';let total=0;cart.forEach(i=>{let s=i.price*i.qty;total+=s;box.innerHTML+=`<div class='receipt-item'>${i.name}<br>Qty: ${i.qty} = ₱${s}</div>`;});box.innerHTML+=`<h3>Total: ₱${total}</h3>`;document.getElementById('receiptModal').classList.add('show');cart=[];renderCart();}
+function cancelOrder(){cart=lastOrder;renderCart();document.getElementById('receiptModal').classList.remove('show');toggleCart();}
+function openPayment(){document.getElementById('receiptModal').classList.remove('show');document.getElementById('paymentModal').classList.add('show');}
+function closePayment(){document.getElementById('paymentModal').classList.remove('show');toggleCart();}
+function paymentDone(method){alert('Payment successful via '+method);document.getElementById('paymentModal').classList.remove('show');}
+</script>
+
+</body>
+</html>
